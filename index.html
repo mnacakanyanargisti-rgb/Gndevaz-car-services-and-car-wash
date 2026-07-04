@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Գնդևազ 3704 — Ավտոլվացում և Վուլկանացում</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --asphalt:#14161a;
+    --asphalt-2:#1c1f26;
+    --asphalt-3:#242833;
+    --steel:#2f7fae;
+    --steel-light:#6fb6de;
+    --hazard:#f5b400;
+    --hazard-dark:#c88f00;
+    --white-line:#f3f2ec;
+    --muted:#9aa0ab;
+    --line:#3a3f4a;
+    --radius:14px;
+    --font-body:'Noto Sans', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:var(--font-body);
+    background:var(--asphalt);
+    color:var(--white-line);
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  img{max-width:100%; display:block;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+  .container{max-width:1120px; margin:0 auto; padding:0 24px;}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:100;
+    background:rgba(20,22,26,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .header-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 24px; max-width:1120px; margin:0 auto;
+    gap:16px;
+  }
+  .brand{display:flex; align-items:center; gap:10px; font-weight:900;}
+  .brand .post{
+    background:var(--hazard); color:var(--asphalt);
+    font-family:var(--font-mono); font-weight:700;
+    font-size:13px; padding:4px 8px; border-radius:6px;
+    letter-spacing:0.5px;
+  }
+  .brand .name{font-size:15px; letter-spacing:0.3px;}
+  nav{display:flex; align-items:center; gap:22px;}
+  nav a{font-size:14px; font-weight:600; color:var(--muted); white-space:nowrap;}
+  nav a:hover{color:var(--white-line);}
+  .langs{display:flex; gap:4px; background:var(--asphalt-2); border:1px solid var(--line); border-radius:999px; padding:3px;}
+  .langs button{
+    border:none; background:transparent; color:var(--muted);
+    font-size:12px; font-weight:700; padding:6px 11px; border-radius:999px;
+  }
+  .langs button.active{background:var(--white-line); color:var(--asphalt);}
+  .nav-links{display:flex; gap:22px;}
+  @media (max-width:760px){
+    .nav-links{display:none;}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    display:grid; grid-template-columns:1fr 1fr;
+    min-height:520px;
+    overflow:hidden;
+  }
+  .hero-half{position:relative; display:flex; align-items:flex-end; padding:28px; min-height:180px;}
+  .hero-half.wash{background:linear-gradient(160deg,#1a3a52 0%, #123047 55%, var(--asphalt) 100%);}
+  .hero-half.tire{background:linear-gradient(200deg,#3a2f0e 0%, #241d09 55%, var(--asphalt) 100%);}
+  .hero-tag{
+    font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+    padding:8px 14px; border-radius:999px; border:1px solid rgba(255,255,255,0.25);
+  }
+  .hero-half.wash .hero-tag{color:var(--steel-light); border-color:rgba(111,182,222,0.4);}
+  .hero-half.tire .hero-tag{color:var(--hazard); border-color:rgba(245,180,0,0.4);}
+  .lane-divider{
+    position:absolute; top:0; bottom:0; left:50%; width:6px; transform:translateX(-50%);
+    background-image:repeating-linear-gradient(to bottom, var(--white-line) 0 26px, transparent 26px 52px);
+    opacity:0.55; z-index:3;
+  }
+  .hero-content{
+    position:absolute; inset:0; z-index:5; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; padding:24px;
+    background:radial-gradient(ellipse at center, rgba(20,22,26,0.55) 0%, rgba(20,22,26,0.15) 60%, transparent 75%);
+  }
+  .hero-badge{
+    font-family:var(--font-mono); font-weight:700; font-size:13px;
+    background:var(--white-line); color:var(--asphalt);
+    padding:6px 14px; border-radius:6px; letter-spacing:1px; margin-bottom:18px;
+  }
+  .hero-title{
+    font-size:clamp(30px,5vw,54px); font-weight:900; letter-spacing:0.5px;
+    text-shadow:0 4px 24px rgba(0,0,0,0.6); max-width:720px;
+  }
+  .hero-title .accent-blue{color:var(--steel-light);}
+  .hero-title .accent-yellow{color:var(--hazard);}
+  .hero-sub{
+    margin-top:14px; font-size:16px; color:var(--white-line); opacity:0.9; max-width:520px;
+    text-shadow:0 2px 10px rgba(0,0,0,0.6);
+  }
+  .hero-ctas{display:flex; gap:14px; margin-top:26px; flex-wrap:wrap; justify-content:center;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:13px 22px; border-radius:10px; font-weight:700; font-size:14px;
+    border:1px solid transparent; transition:transform 0.15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:var(--hazard); color:var(--asphalt);}
+  .btn-outline{background:rgba(255,255,255,0.06); color:var(--white-line); border-color:rgba(255,255,255,0.35);}
+
+  @media (max-width:700px){
+    .hero{grid-template-columns:1fr; min-height:auto;}
+    .hero-half{min-height:150px;}
+    .lane-divider{left:0; right:0; top:50%; bottom:auto; width:auto; height:6px; transform:translateY(-50%);
+      background-image:repeating-linear-gradient(to right, var(--white-line) 0 26px, transparent 26px 52px);}
+  }
+
+  /* ---------- sections ---------- */
+  section{padding:76px 0;}
+  .section-head{max-width:640px; margin-bottom:40px;}
+  .eyebrow{
+    font-family:var(--font-mono); font-size:12px; font-weight:700; letter-spacing:2px;
+    text-transform:uppercase; display:inline-block; padding:5px 10px; border-radius:6px; margin-bottom:14px;
+  }
+  .eyebrow.blue{color:var(--steel-light); background:rgba(47,127,174,0.15);}
+  .eyebrow.yellow{color:var(--hazard); background:rgba(245,180,0,0.14);}
+  .section-title{font-size:clamp(24px,3.4vw,36px); font-weight:900; margin-bottom:12px;}
+  .section-desc{color:var(--muted); font-size:16px; max-width:560px;}
+
+  #wash{background:var(--asphalt);}
+  #tire{background:var(--asphalt-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+
+  .service-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:40px; align-items:start;}
+  @media (max-width:820px){.service-grid{grid-template-columns:1fr;}}
+
+  .price-card{
+    background:var(--asphalt-3); border:1px solid var(--line); border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .price-card .plate-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 20px; font-size:12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--asphalt); font-family:var(--font-mono);
+  }
+  #wash .plate-head{background:var(--steel-light);}
+  #tire .plate-head{background:var(--hazard);}
+  table{width:100%; border-collapse:collapse;}
+  td, th{padding:14px 20px; font-size:14.5px; border-top:1px solid var(--line);}
+  th{text-align:left; color:var(--muted); font-weight:600; font-size:12.5px;}
+  tr:first-child td, tr:first-child th{border-top:none;}
+  td.price, th.price{font-family:var(--font-mono); font-weight:700; text-align:right; white-space:nowrap;}
+  .row-name{font-weight:600;}
+  .note-box{
+    margin-top:18px; padding:14px 18px; border-radius:10px; font-size:14px;
+    background:rgba(255,255,255,0.04); border:1px dashed var(--line); color:var(--muted);
+  }
+
+  .gallery{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media (max-width:560px){.gallery{grid-template-columns:1fr;}}
+  .gallery figure{
+    border-radius:var(--radius); overflow:hidden; border:1px solid var(--line);
+    background:var(--asphalt-3);
+  }
+  .gallery img{aspect-ratio:4/3; object-fit:cover; width:100%;}
+  .gallery figcaption{padding:10px 14px; font-size:13px; color:var(--muted);}
+
+  .tire-icon-wrap{
+    display:flex; align-items:center; justify-content:center; padding:36px 20px;
+    background:var(--asphalt-3); border:1px solid var(--line); border-radius:var(--radius);
+  }
+
+  /* ---------- location ---------- */
+  #location{background:var(--asphalt);}
+  .loc-grid{display:grid; grid-template-columns:1fr 1fr; gap:36px; align-items:center;}
+  @media (max-width:820px){.loc-grid{grid-template-columns:1fr;}}
+  .loc-details{display:flex; flex-direction:column; gap:16px;}
+  .loc-item{display:flex; gap:14px; align-items:flex-start;}
+  .loc-item .ico{
+    width:38px; height:38px; flex:none; border-radius:9px; background:var(--asphalt-3);
+    border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+  }
+  .loc-item .txt strong{display:block; font-size:14px; margin-bottom:2px;}
+  .loc-item .txt span{color:var(--muted); font-size:14px;}
+  .map-frame{
+    border-radius:var(--radius); overflow:hidden; border:1px solid var(--line); height:320px;
+  }
+  .map-frame iframe{width:100%; height:100%; border:0; filter:grayscale(0.15) invert(0.92) contrast(0.9);}
+
+  /* ---------- contact ---------- */
+  #contact{background:var(--asphalt-2); border-top:1px solid var(--line);}
+  .contact-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  @media (max-width:820px){.contact-grid{grid-template-columns:1fr;}}
+  .contact-card{
+    background:var(--asphalt-3); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; display:flex; flex-direction:column; gap:10px;
+  }
+  .contact-card .ico{font-size:22px;}
+  .contact-card .label{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:700;}
+  .contact-card .value{font-family:var(--font-mono); font-size:17px; font-weight:700;}
+  .contact-card .value:hover{color:var(--hazard);}
+
+  footer{
+    padding:28px 0; text-align:center; color:var(--muted); font-size:13px;
+    border-top:1px solid var(--line); background:var(--asphalt);
+  }
+
+  .float-call{
+    position:fixed; bottom:20px; right:20px; z-index:200;
+    background:var(--hazard); color:var(--asphalt); border-radius:999px;
+    padding:14px 20px; font-weight:800; font-size:14px; box-shadow:0 8px 24px rgba(0,0,0,0.4);
+    display:flex; align-items:center; gap:8px;
+  }
+  @media (min-width:900px){.float-call{display:none;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="post">3704</span>
+      <span class="name" data-i18n="brand_name">Գնդևազ Ավտոկայան</span>
+    </div>
+    <div class="nav-links">
+      <nav>
+        <a href="#wash" data-i18n="nav_wash">Ավտոլվացում</a>
+        <a href="#tire" data-i18n="nav_tire">Վուլկանացում</a>
+        <a href="#location" data-i18n="nav_location">Գտնվելու վայրը</a>
+        <a href="#contact" data-i18n="nav_contact">Կապ</a>
+      </nav>
+    </div>
+    <div class="langs" id="langSwitch">
+      <button data-lang="hy" class="active">ՀԱՅ</button>
+      <button data-lang="en">ENG</button>
+      <button data-lang="ru">РУС</button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" style="padding:0;">
+  <div class="hero-half wash"><span class="hero-tag" data-i18n="hero_tag_wash">Ավտոլվացում</span></div>
+  <div class="hero-half tire"><span class="hero-tag" data-i18n="hero_tag_tire">Վուլկանացում</span></div>
+  <div class="lane-divider"></div>
+  <div class="hero-content">
+    <span class="hero-badge">GNDEVAZ · 3704</span>
+    <h1 class="hero-title">
+      <span class="accent-blue" data-i18n="hero_title_1">ԼՎԱՑՈՒՄ</span>
+      &nbsp;+&nbsp;
+      <span class="accent-yellow" data-i18n="hero_title_2">ՎՈՒԼԿԱՆԱՑՈՒՄ</span>
+      <br><span data-i18n="hero_title_3">մեկ կանգառում</span>
+    </h1>
+    <p class="hero-sub" data-i18n="hero_sub">Երևան–Գորիս ճանապարհին՝ Գնդևազում. արագ ավտոլվացում և անվադողերի սպասարկում՝ առանց ճամփորդությունը ընդհատելու։</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="tel:+37493641777" data-i18n="hero_cta_call">📞 Զանգել հիմա</a>
+      <a class="btn btn-outline" href="#wash" data-i18n="hero_cta_prices">Տեսնել գները</a>
+    </div>
+  </div>
+</section>
+
+<!-- WASH -->
+<section id="wash">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow blue" data-i18n="wash_eyebrow">Ավտոլվացում</span>
+      <h2 class="section-title" data-i18n="wash_title">Ավտոլվացման կայան</h2>
+      <p class="section-desc" data-i18n="wash_desc">Ներսի և դրսի մանրակրկիտ մաքրում ցանկացած տեսակի մեքենայի համար։ Ցանկության դեպքում կարող եք նաև ինքնուրույն լվանալ Ձեր մեքենան։</p>
+    </div>
+    <div class="service-grid">
+      <div class="price-card">
+        <div class="plate-head">
+          <span data-i18n="wash_plate">Գնացուցակ</span>
+          <span data-i18n="wash_plate_currency">ԴՐԱՄ</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="wash_col_type">Տրանսպորտի տեսակ</th>
+              <th class="price" data-i18n="wash_col_in">Ներս</th>
+              <th class="price" data-i18n="wash_col_out">Դուրս</th>
+            </tr>
+          </thead>
+          <tbody id="washTableBody"></tbody>
+        </table>
+      </div>
+      <div>
+        <div class="gallery">
+          <figure>
+            <img src="https://i.ibb.co/hJWTrfss/5.jpg" alt="Gndevaz auto station">
+            <figcaption data-i18n="gallery_caption1">Մեր կայանը՝ Գնդևազում</figcaption>
+          </figure>
+          <figure>
+            <img src="https://i.ibb.co/Xxd75wLq/6.jpg" alt="Car wash point">
+            <figcaption data-i18n="gallery_caption2">Ավտոլվացման կետ</figcaption>
+          </figure>
+        </div>
+        <div class="note-box" data-i18n="wash_self_note">💧 Ցանկության դեպքում հնարավոր է ինքնուրույն լվանալ մեքենան։</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIRE -->
+<section id="tire">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow yellow" data-i18n="tire_eyebrow">Վուլկանացում</span>
+      <h2 class="section-title" data-i18n="tire_title">Վուլկանացման կետ</h2>
+      <p class="section-desc" data-i18n="tire_desc">Անվադողերի փոփոխում, վերանորոգում, հավասարակշռում և օդի ստուգում՝ բոլոր տեսակի ավտոմեքենաների, ջիպերի և ֆուրգոնների համար։</p>
+    </div>
+    <div class="service-grid">
+      <div class="price-card">
+        <div class="plate-head">
+          <span data-i18n="tire_plate">Գնացուցակ</span>
+          <span data-i18n="wash_plate_currency">ԴՐԱՄ</span>
+        </div>
+        <table>
+          <tbody id="tireTableBody"></tbody>
+        </table>
+      </div>
+      <div class="tire-icon-wrap">
+        <svg width="180" height="180" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="92" stroke="#f5b400" stroke-width="14"/>
+          <circle cx="100" cy="100" r="92" stroke="#0b0c0e" stroke-width="14" stroke-dasharray="6 14"/>
+          <circle cx="100" cy="100" r="46" fill="#242833" stroke="#f5b400" stroke-width="6"/>
+          <circle cx="100" cy="100" r="10" fill="#f5b400"/>
+          <g stroke="#f5b400" stroke-width="6">
+            <line x1="100" y1="66" x2="100" y2="80"/>
+            <line x1="100" y1="120" x2="100" y2="134"/>
+            <line x1="66" y1="100" x2="80" y2="100"/>
+            <line x1="120" y1="100" x2="134" y2="100"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section id="location">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow blue" data-i18n="loc_eyebrow">Գտնվելու վայրը</span>
+      <h2 class="section-title" data-i18n="loc_title">Ինչպես գտնել մեզ</h2>
+    </div>
+    <div class="loc-grid">
+      <div class="loc-details">
+        <div class="loc-item">
+          <div class="ico">📍</div>
+          <div class="txt">
+            <strong data-i18n="loc_address_label">Հասցե</strong>
+            <span data-i18n="loc_address_value">Գնդևազ գյուղ, 3704, Վայոց ձորի մարզ, Հայաստան</span>
+          </div>
+        </div>
+        <div class="loc-item">
+          <div class="ico">🧭</div>
+          <div class="txt">
+            <strong data-i18n="loc_coords_label">Կոորդինատներ</strong>
+            <span>39°44'48.6"N, 45°36'52"E</span>
+          </div>
+        </div>
+        <div class="loc-item">
+          <div class="ico">🚗</div>
+          <div class="txt">
+            <strong data-i18n="loc_road_label">Ճանապարհ</strong>
+            <span data-i18n="loc_road_value">Երևան–Գորիս մայրուղի</span>
+          </div>
+        </div>
+        <a class="btn btn-primary" style="align-self:flex-start; margin-top:6px;" target="_blank" href="https://www.google.com/maps?q=39.746833,45.614444" data-i18n="loc_map_btn">Բացել Google Maps-ում</a>
+      </div>
+      <div class="map-frame">
+        <iframe src="https://maps.google.com/maps?q=39.746833,45.614444&z=15&output=embed" loading="lazy"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow yellow" data-i18n="contact_eyebrow">Կապ</span>
+      <h2 class="section-title" data-i18n="contact_title">Զանգահարեք կամ գրեք</h2>
+    </div>
+    <div class="contact-grid">
+      <a class="contact-card" href="tel:+37493641777">
+        <span class="ico">📞</span>
+        <span class="label" data-i18n="contact_phone_label">Հեռախոս 1</span>
+        <span class="value">+374 93 641 777</span>
+      </a>
+      <a class="contact-card" href="tel:+37436641777">
+        <span class="ico">📞</span>
+        <span class="label" data-i18n="contact_phone_label">Հեռախոս 2</span>
+        <span class="value">+374 36 641 777</span>
+      </a>
+      <a class="contact-card" href="tel:+37441641777">
+        <span class="ico">📞</span>
+        <span class="label" data-i18n="contact_phone_label">Հեռախոս 3</span>
+        <span class="value">+374 41 641 777</span>
+      </a>
+      <a class="contact-card" href="mailto:mnacakanyanargisti@gmail.com" style="grid-column:1/-1;">
+        <span class="ico">✉️</span>
+        <span class="label" data-i18n="contact_email_label">Էլ. փոստ</span>
+        <span class="value">mnacakanyanargisti@gmail.com</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <span data-i18n="footer_text">© 2026 Գնդևազ 3704 · Ավտոլվացում և Վուլկանացում</span>
+  </div>
+</footer>
+
+<a class="float-call" href="tel:+37493641777">📞 <span data-i18n="float_call">Զանգել</span></a>
+
+<script>
+const DICT = {
+  hy: {
+    brand_name:"Գնդևազ Ավտոկայան",
+    nav_wash:"Ավտոլվացում", nav_tire:"Վուլկանացում", nav_location:"Գտնվելու վայրը", nav_contact:"Կապ",
+    hero_tag_wash:"Ավտոլվացում", hero_tag_tire:"Վուլկանացում",
+    hero_title_1:"ԼՎԱՑՈՒՄ", hero_title_2:"ՎՈՒԼԿԱՆԱՑՈՒՄ", hero_title_3:"մեկ կանգառում",
+    hero_sub:"Երևան–Գորիս ճանապարհին՝ Գնդևազում. արագ ավտոլվացում և անվադողերի սպասարկում՝ առանց ճամփորդությունը ընդհատելու։",
+    hero_cta_call:"📞 Զանգել հիմա", hero_cta_prices:"Տեսնել գները",
+    wash_eyebrow:"Ավտոլվացում", wash_title:"Ավտոլվացման կայան",
+    wash_desc:"Ներսի և դրսի մանրակրկիտ մաքրում ցանկացած տեսակի մեքենայի համար։ Ցանկության դեպքում կարող եք նաև ինքնուրույն լվանալ Ձեր մեքենան։",
+    wash_plate:"Գնացուցակ", wash_plate_currency:"ԴՐԱՄ",
+    wash_col_type:"Տրանսպորտի տեսակ", wash_col_in:"Ներս", wash_col_out:"Դուրս",
+    wash_self_note:"💧 Ցանկության դեպքում հնարավոր է ինքնուրույն լվանալ մեքենան։",
+    gallery_caption1:"Մեր կայանը՝ Գնդևազում", gallery_caption2:"Ավտոլվացման կետ",
+    tire_eyebrow:"Վուլկանացում", tire_title:"Վուլկանացման կետ",
+    tire_desc:"Անվադողերի փոփոխում, վերանորոգում, հավասարակշռում և օդի ստուգում՝ բոլոր տեսակի ավտոմեքենաների, ջիպերի և ֆուրգոնների համար։",
+    tire_plate:"Գնացուցակ",
+    loc_eyebrow:"Գտնվելու վայրը", loc_title:"Ինչպես գտնել մեզ",
+    loc_address_label:"Հասցե", loc_address_value:"Գնդևազ գյուղ, 3704, Վայոց ձորի մարզ, Հայաստան",
+    loc_coords_label:"Կոորդինատներ", loc_road_label:"Ճանապարհ", loc_road_value:"Երևան–Գորիս մայրուղի",
+    loc_map_btn:"Բացել Google Maps-ում",
+    contact_eyebrow:"Կապ", contact_title:"Զանգահարեք կամ գրեք",
+    contact_phone_label:"Հեռախոս", contact_email_label:"Էլ. փոստ",
+    footer_text:"© 2026 Գնդևազ 3704 · Ավտոլվացում և Վուլկանացում",
+    float_call:"Զանգել"
+  },
+  en: {
+    brand_name:"Gndevaz Auto Point",
+    nav_wash:"Car Wash", nav_tire:"Tire Service", nav_location:"Location", nav_contact:"Contact",
+    hero_tag_wash:"Car Wash", hero_tag_tire:"Tire Service",
+    hero_title_1:"CAR WASH", hero_title_2:"TIRE SERVICE", hero_title_3:"in one stop",
+    hero_sub:"On the Yerevan–Goris highway in Gndevaz: fast car washing and tire service, without interrupting your trip.",
+    hero_cta_call:"📞 Call now", hero_cta_prices:"See prices",
+    wash_eyebrow:"Car Wash", wash_title:"Car Wash Station",
+    wash_desc:"Thorough interior and exterior cleaning for any type of vehicle. Self-service washing is also available on request.",
+    wash_plate:"Price list", wash_plate_currency:"AMD",
+    wash_col_type:"Vehicle type", wash_col_in:"Interior", wash_col_out:"Exterior",
+    wash_self_note:"💧 Self-service car washing is also available if you prefer.",
+    gallery_caption1:"Our station in Gndevaz", gallery_caption2:"Car wash point",
+    tire_eyebrow:"Tire Service", tire_title:"Tire Service Point",
+    tire_desc:"Tire changing, repair, balancing and pressure checks for cars, jeeps and vans.",
+    tire_plate:"Price list",
+    loc_eyebrow:"Location", loc_title:"How to find us",
+    loc_address_label:"Address", loc_address_value:"Gndevaz village, 3704, Vayots Dzor region, Armenia",
+    loc_coords_label:"Coordinates", loc_road_label:"Highway", loc_road_value:"Yerevan–Goris highway",
+    loc_map_btn:"Open in Google Maps",
+    contact_eyebrow:"Contact", contact_title:"Call or write to us",
+    contact_phone_label:"Phone", contact_email_label:"Email",
+    footer_text:"© 2026 Gndevaz 3704 · Car Wash & Tire Service",
+    float_call:"Call"
+  },
+  ru: {
+    brand_name:"Автостанция Гндеваз",
+    nav_wash:"Автомойка", nav_tire:"Шиномонтаж", nav_location:"Расположение", nav_contact:"Контакты",
+    hero_tag_wash:"Автомойка", hero_tag_tire:"Шиномонтаж",
+    hero_title_1:"АВТОМОЙКА", hero_title_2:"ШИНОМОНТАЖ", hero_title_3:"в одном месте",
+    hero_sub:"На трассе Ереван–Горис, в Гндевазе: быстрая мойка авто и шиномонтаж — без остановки в пути надолго.",
+    hero_cta_call:"📞 Позвонить", hero_cta_prices:"Смотреть цены",
+    wash_eyebrow:"Автомойка", wash_title:"Автомоечная станция",
+    wash_desc:"Тщательная мойка салона и кузова для любого типа транспорта. По желанию можно помыть машину самостоятельно.",
+    wash_plate:"Прайс-лист", wash_plate_currency:"ДРАМ",
+    wash_col_type:"Тип транспорта", wash_col_in:"Салон", wash_col_out:"Кузов",
+    wash_self_note:"💧 При желании можно помыть машину самостоятельно.",
+    gallery_caption1:"Наша станция в Гндевазе", gallery_caption2:"Пункт автомойки",
+    tire_eyebrow:"Шиномонтаж", tire_title:"Пункт шиномонтажа",
+    tire_desc:"Замена, ремонт, балансировка шин и проверка давления для легковых, внедорожников и микроавтобусов.",
+    tire_plate:"Прайс-лист",
+    loc_eyebrow:"Расположение", loc_title:"Как нас найти",
+    loc_address_label:"Адрес", loc_address_value:"Село Гндеваз, 3704, область Вайоц Дзор, Армения",
+    loc_coords_label:"Координаты", loc_road_label:"Трасса", loc_road_value:"Трасса Ереван–Горис",
+    loc_map_btn:"Открыть в Google Maps",
+    contact_eyebrow:"Контакты", contact_title:"Звоните или пишите",
+    contact_phone_label:"Телефон", contact_email_label:"Эл. почта",
+    footer_text:"© 2026 Гндеваз 3704 · Автомойка и Шиномонтаж",
+    float_call:"Позвонить"
+  }
+};
+
+const WASH_ROWS = [
+  { name:{hy:"Ավտոմեքենա (լեգկովայա)", en:"Sedan / car", ru:"Легковой автомобиль"}, inside:"2000", outside:"2000" },
+  { name:{hy:"Ջիպ", en:"Jeep / SUV", ru:"Внедорожник"}, inside:"2500", outside:"2500" },
+  { name:{hy:"Պիկապ", en:"Pickup", ru:"Пикап"}, inside:"3000", outside:"2500" }
+];
+
+const TIRE_ROWS = [
+  { name:{hy:"R-16", en:"R-16", ru:"R-16"}, price:"8000" },
+  { name:{hy:"Կամեր կպցնել", en:"Tube patching", ru:"Заклейка камеры"}, price:"500" },
+  { name:{hy:"R-15 սեդան", en:"R-15 sedan", ru:"R-15 седан"}, price:"7000" },
+  { name:{hy:"Հավասարակշռում", en:"Wheel balancing", ru:"Балансировка"}, price:"1000" },
+  { name:{hy:"Քանդել/հավաքել (R15)", en:"Mount / dismount (R15)", ru:"Разбортовка/забортовка (R15)"}, price:"1000" },
+  { name:{hy:"Ford / ГАЗель", en:"Ford / GAZelle", ru:"Ford / ГАЗель"}, price:"1500" },
+  { name:{hy:"Մինի ավտոբուս", en:"Mini bus", ru:"Микроавтобус"}, price:"2000" },
+  { name:{hy:"Անվադողերի տեղափոխում", en:"Tire transport", ru:"Перевозка шин"}, price:"2000" },
+  { name:{hy:"Անվադողերի վերանորոգում", en:"Tire repair", ru:"Ремонт шины"}, price:"1000–5000" },
+  { name:{hy:"CAT (հետև / դեմ)", en:"CAT (rear / front)", ru:"CAT (задняя / передняя)"}, price:"10000 / 5000" },
+  { name:{hy:"CAT-ի վերանորոգում", en:"CAT repair", ru:"Ремонт CAT"}, price:"15000" },
+  { name:{hy:"Անվադողերի օդի ստուգում", en:"Tire pressure check", ru:"Проверка давления"}, price:"50–500" }
+];
+
+let currentLang = "hy";
+
+function renderTables(lang){
+  const washBody = document.getElementById('washTableBody');
+  washBody.innerHTML = WASH_ROWS.map(r => `
+    <tr>
+      <td class="row-name">${r.name[lang]}</td>
+      <td class="price">${r.inside}</td>
+      <td class="price">${r.outside}</td>
+    </tr>`).join('');
+
+  const tireBody = document.getElementById('tireTableBody');
+  tireBody.innerHTML = TIRE_ROWS.map(r => `
+    <tr>
+      <td class="row-name">${r.name[lang]}</td>
+      <td class="price">${r.price}</td>
+    </tr>`).join('');
+}
+
+function setLang(lang){
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(DICT[lang][key] !== undefined){ el.textContent = DICT[lang][key]; }
+  });
+  document.querySelectorAll('#langSwitch button').forEach(b=>{
+    b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+  });
+  renderTables(lang);
+}
+
+document.getElementById('langSwitch').addEventListener('click', (e)=>{
+  const btn = e.target.closest('button[data-lang]');
+  if(btn) setLang(btn.getAttribute('data-lang'));
+});
+
+setLang('hy');
+</script>
+
+</body>
+</html>
